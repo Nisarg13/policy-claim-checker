@@ -5,6 +5,17 @@ This small Python checker reports each claim separately and quotes the policy
 line that supports or contradicts it. It runs offline with Python 3.10+ and the
 standard library.
 
+## What it covers
+
+| Brief | Where to find it |
+| --- | --- |
+| A function or CLI that returns a verdict for each claim | [`check()`](policy_checker/engine.py) and `python checker.py` |
+| Three original cases: supported, unsupported, in between | *Supported*, *Unsupported promise* and *Mixed answer* in [examples.json](examples.json) |
+| Tests that run them | `test_examples` in [tests/test_checker.py](tests/test_checker.py), run with `python -m unittest` |
+| Stretch: required facts the answer left out | Lines marked `[required]`, reported under `missing` (*Omitted instruction*) |
+| Stretch: contradicting and off-topic answers | *Contradiction* and *Off topic* in [examples.json](examples.json) |
+| Stretch: where the checker gets it wrong | [Limits and the next change](#limits-and-the-next-change) |
+
 ## Try it
 
 Run the six examples from the repository root.
@@ -136,15 +147,29 @@ policy text to a verdict. The command line uses this same function.
 python -m unittest -v
 ```
 
-[examples.json](examples.json) pairs six original parcel-pickup scenarios with
-expected verdicts. The [tests](tests/) cover the public API, CLI, splitting,
-conditions and required facts. The [condition tests](tests/test_conditions.py)
-generate 696 combinations and check both verdicts and supporting quotes.
+The command runs 54 tests. [examples.json](examples.json) pairs six original
+parcel-pickup scenarios with expected verdicts. The [tests](tests/) cover the
+public API, CLI, splitting, conditions and required facts. The
+[condition tests](tests/test_conditions.py) build 116 policies from audiences,
+times and conditions, then check 696 answers against them for both the verdict
+and the supporting quote.
 
 The checker and tests use only the Python standard library. Contributors
 with Ruff and mypy installed can also run `ruff format --check .`,
 `ruff check .` and `python -m mypy`. Their settings are in
 [`pyproject.toml`](pyproject.toml).
+
+## How it was built
+
+I built the checker with AI coding agents. Once the core worked, I ran review
+rounds that tried to fool it with replies built to slip past the rules. The
+most important finding was a false approval. The policy said “For orders over
+$50, shipping is free and returns are free”, and splitting at *and* dropped
+the $50 condition, so “Returns are free” was marked supported. Each case like
+that became a failing test before the fix, which is why most tests live in
+[tests/test_conditions.py](tests/test_conditions.py). When a rule that let
+more answers through brought back a false approval, I narrowed the rule
+rather than keep it.
 
 ## Limits and the next change
 
