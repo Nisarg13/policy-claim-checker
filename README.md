@@ -14,7 +14,6 @@ standard library.
 | Tests that run them | `test_examples` in [tests/test_checker.py](tests/test_checker.py), run with `python -m unittest` |
 | Stretch: required facts the answer left out | Lines marked `[required]`, reported under `missing` (*Omitted instruction*) |
 | Stretch: contradicting and off-topic answers | *Contradiction* and *Off topic* in [examples.json](examples.json) |
-| Stretch: where the checker gets it wrong | [Limits and the next change](#limits-and-the-next-change) |
 
 ## Try it
 
@@ -171,18 +170,7 @@ that became a failing test before the fix, which is why most tests live in
 more answers through brought back a false approval, I narrowed the rule
 rather than keep it.
 
-## Limits and the next change
-
-The checker misses valid paraphrases. “We keep parcels for two days” does
-not match “The collection window is 48 hours”. The rules also rely on
-punctuation and familiar verbs to decide which conditions apply. An unusual
-sentence can cause a false approval if a restriction gets separated from
-the promise it limits.
-
-I would improve sentences with a shared subject first. “We store parcels
-and send reminders” can get a single verdict even when the policy supports
-only the first half. I would label a set of such replies and measure how
-often a new splitter isolates the extra promise while keeping its conditions.
+## An idea for frty2
 
 For an Academy-style tutor, I would mark the key prerequisite in each lesson
 as required. If a learner describes publishing a draft but skips the approval
