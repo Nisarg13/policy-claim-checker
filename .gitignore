@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .env
 .env.*
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/

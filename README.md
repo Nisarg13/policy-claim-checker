@@ -32,10 +32,11 @@ Use `--files` for two UTF-8 text files. Add `--json` to any command for structur
 python checker.py --files policy.txt answer.txt --json
 ```
 
-The same check is available in Python.
+The same check is available in Python. The original `from checker import check`
+import also works.
 
 ```python
-from checker import check
+from policy_checker import check
 
 report = check(
     "Customers can collect parcels at the desk.\n[required] A pickup code is required.",
@@ -114,17 +115,36 @@ duration, as in “Refunds may take 10 days” versus “Refunds may take 5 days
 is unsupported. Clauses containing a URL, an explicit case-sensitive marker
 or a recognized alphanumeric code require matching wording and case.
 
-## Check the checker
+## Project structure
+
+Start with [`check()`](policy_checker/engine.py) to follow one reply from
+policy text to a verdict. The command line uses this same function.
+
+| File | Responsibility |
+| --- | --- |
+| [`checker.py`](checker.py) | Keeps the original command and Python import available. |
+| [`policy_checker/cli.py`](policy_checker/cli.py) | Reads arguments and UTF-8 files, runs examples and prints text or JSON. |
+| [`policy_checker/parsing.py`](policy_checker/parsing.py) | Finds headings, sentences and individual claims while retaining the original wording. |
+| [`policy_checker/rules.py`](policy_checker/rules.py) | Normalizes wording and applies inherited restrictions to each claim. |
+| [`policy_checker/comparison.py`](policy_checker/comparison.py) | Checks for opposite statements and conflicting fixed values. |
+| [`policy_checker/engine.py`](policy_checker/engine.py) | Matches rules, selects evidence and reports missing facts. |
+| [`policy_checker/models.py`](policy_checker/models.py) | Defines the internal data structures and the JSON report fields. |
+
+## Run the tests
 
 ```sh
 python -m unittest -v
 ```
 
 [examples.json](examples.json) pairs six original parcel-pickup scenarios with
-expected verdicts. [The tests](test_checker.py) check source quotes, missing
-facts, conflicting rules, prices, empty input and the file CLI. One test
-generates 696 combinations of audiences, time limits and conditions. It checks
-both the verdict and the evidence when an answer drops part of a rule.
+expected verdicts. The [tests](tests/) cover the public API, CLI, splitting,
+conditions and required facts. The [condition tests](tests/test_conditions.py)
+generate 696 combinations and check both verdicts and supporting quotes.
+
+The checker and tests use only the Python standard library. Contributors
+with Ruff and mypy installed can also run `ruff format --check .`,
+`ruff check .` and `python -m mypy`. Their settings are in
+[`pyproject.toml`](pyproject.toml).
 
 ## Limits and the next change
 
