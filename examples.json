@@ -1,0 +1,39 @@
+[
+  {
+    "name": "Supported",
+    "reference": "Customers can collect parcels on Saturdays.\nA pickup code is required.",
+    "answer": "You can pick up parcels on Saturdays. You need a pickup code.",
+    "expected": ["supported", "supported"]
+  },
+  {
+    "name": "Unsupported promise",
+    "reference": "A pickup code is sent by email.",
+    "answer": "A pickup code is also sent by SMS.",
+    "expected": ["unsupported"]
+  },
+  {
+    "name": "Mixed answer",
+    "reference": "The collection window is 48 hours.\nA pickup code is sent by email.",
+    "answer": "The collection window is 48 hours, and we will extend it for free.",
+    "expected": ["supported", "unsupported"]
+  },
+  {
+    "name": "Contradiction",
+    "reference": "The collection window is 48 hours.\nWeekend collection is not available.",
+    "answer": "The collection window is 72 hours. Weekend collection is available.",
+    "expected": ["contradicted", "contradicted"]
+  },
+  {
+    "name": "Off topic",
+    "reference": "The locker room closes at 8 pm.",
+    "answer": "The cafe serves breakfast.",
+    "expected": ["unsupported"]
+  },
+  {
+    "name": "Omitted instruction",
+    "reference": "Customers can collect parcels at the desk.\n[required] A pickup code is required.",
+    "answer": "You can pick up parcels at the desk.",
+    "expected": ["supported"],
+    "expected_missing": ["A pickup code is required."]
+  }
+]
